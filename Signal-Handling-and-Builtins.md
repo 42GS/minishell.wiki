@@ -37,12 +37,12 @@ stateDiagram-v2
 
 ### 7대 내장 유틸리티 및 안전 장치
 - **`echo`**: `-n`, `-nnnn` 등 연속된 `n` 플래그만 옵션으로 인식하며 `write()` 에러를 검사합니다.
-- **`cd`**: 인자 없음(`HOME`), `-`(`OLDPWD` 이동 및 새 경로 출력), 이동 후 `OLDPWD`/`PWD` 원자적 갱신(`getcwd` 실패 시 `ctx->cwd` 폴백 포함).
-- **`pwd`**: `getcwd` 우선 조회, 삭제된 디렉터리 등 실패 시 `ctx->cwd` 캐시 출력, `write()` 검사.
-- **`export`**: 인자 없으면 `declare -x KEY="VAL"` ASCII 정렬·이스케이프 출력; `NAME=VAL` 및 `NAME+=VAL` 지원; 식별자 오류 시 `not a valid identifier` 반환 후 나머지 인자 계속 처리.
-- **`unset`**: 유효하지 않은 식별자 무시(종료 코드 0), 존재하는 노드만 리스트에서 안전 제거.
-- **`env`**: 인자/옵션 없이 `value != NULL` 항목만 출력, `write()` 에러 검사.
-- **`exit`**: `parse_exit_code()`로 부호 있는 64비트 정수 범위(`LLONG_MIN` ~ `LLONG_MAX`)를 오버플로 UB 없이 검증. 숫자 인자 오류(`2`), 다중 인자(`1`, 비종료), 정상 종료 시 AST/라인/백업 FD/환경변수를 모두 정리하고 종료합니다.
+- **`cd`**: 인자가 없으면 `HOME`으로 이동하고, `-`이면 `OLDPWD`로 이동한 뒤 새 경로를 출력합니다. 이동 후에는 `OLDPWD`/`PWD`를 원자적으로 갱신하며 `getcwd` 실패 시 `ctx->cwd` 폴백을 유지합니다.
+- **`pwd`**: `getcwd`를 우선 조회하고 삭제된 디렉터리 등에서 실패하면 `ctx->cwd` 캐시를 출력하며, `write()` 에러를 검사합니다.
+- **`export`**: 인자가 없으면 `declare -x KEY="VAL"` 형식으로 ASCII 정렬·이스케이프 출력합니다. `NAME=VAL` 및 `NAME+=VAL` 추가를 지원하며, 식별자 오류가 나도 `not a valid identifier`를 출력한 뒤 나머지 인자를 계속 처리합니다.
+- **`unset`**: 유효하지 않은 식별자는 오류 없이 무시하고(종료 코드 0), 존재하는 노드만 리스트에서 안전하게 제거합니다.
+- **`env`**: 인자/옵션 없이 `value != NULL` 항목만 출력하며 `write()` 에러를 검사합니다.
+- **`exit`**: `parse_exit_code()`로 부호 있는 64비트 정수 범위(`LLONG_MIN` ~ `LLONG_MAX`)를 오버플로 UB 없이 검증합니다. 숫자 인자 오류(`2`)와 다중 인자(`1`, 비종료)를 구분해 처리하며, 정상 종료 시 AST·라인·백업 FD·환경변수를 모두 정리하고 종료합니다.
 
 ### 단일 빌트인 FD 보존 최적화 (`execute_single_builtin`)
 파이프라인 외부 단일 빌트인은 부모 상태를 변경해야 하므로 부모 프로세스에서 직접 실행합니다. 이때 `cmd->redirs == NULL`이면 불필요한 `dup(STDIN_FILENO)`/`dup(STDOUT_FILENO)`를 생략해 즉시 `dispatch_builtin()`을 호출하고, 리다이렉션이 있을 때만 백업 FD(`ctx->saved_in`, `ctx->saved_out`)를 보관한 뒤 `restore_std_fds()`로 원복하고 닫습니다.

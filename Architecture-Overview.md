@@ -37,13 +37,13 @@ flowchart LR
 
 ## 7대 모듈 책임 분리
 
-1. **Lexer (`src/lexer/`)**: `tokenize_input()`이 따옴표 상태(`STATE_GENERAL`, `STATE_SQUOTE`, `STATE_DQUOTE`)를 추적해 토큰 스트림 생성.
-2. **Parser (`src/parser/`)**: `parse_tokens()`가 연산자 우선순위(`(...)` > `<, >, >>, <<` > `|` > `&&, ||`)에 따라 AST 구축.
-3. **Expander (`src/expander/`)**: `expand_cmd_args()`, `expand_word_fields()`, `expand_glob_field()`로 변수 확장·IFS 분할·와일드카드 확장·따옴표 제거를 순서대로 수행.
-4. **Executor (`src/executor/`)**: `execute_ast()`가 `NODE_AND`, `NODE_OR`, `NODE_PIPE`, `NODE_SUBSHELL`, `NODE_CMD`를 디스패치하고 `O_EXCL` Here-doc, Strict Pipe-Close, `$PATH` 탐색을 담당.
-5. **Env (`src/env/`)**: `init_env_list()`, `env_set()`, `env_unset()`, `env_list_to_array()`로 `SHLVL`/`OLDPWD` 및 `execve` 직렬화 관리.
-6. **Builtins (`src/builtins/`)**: `echo`, `cd`, `pwd`, `export`, `unset`, `env`, `exit` 7종을 Bash 호환 에러·종료 코드 규칙으로 구현.
-7. **Signals (`src/signals/`)**: 단일 `g_signal_num`만 사용하는 `sigaction` 4-상태 머신 및 `termios` 제어.
+1. **Lexer (`src/lexer/`)**: `tokenize_input()`이 따옴표 상태(`STATE_GENERAL`, `STATE_SQUOTE`, `STATE_DQUOTE`)를 추적해 토큰 스트림을 생성합니다.
+2. **Parser (`src/parser/`)**: `parse_tokens()`가 연산자 우선순위(`(...)` > `<, >, >>, <<` > `|` > `&&, ||`)에 따라 AST를 구축합니다.
+3. **Expander (`src/expander/`)**: `expand_cmd_args()`, `expand_word_fields()`, `expand_glob_field()`로 변수 확장·IFS 분할·와일드카드 확장·따옴표 제거를 순서대로 수행합니다.
+4. **Executor (`src/executor/`)**: `execute_ast()`가 `NODE_AND`, `NODE_OR`, `NODE_PIPE`, `NODE_SUBSHELL`, `NODE_CMD`를 디스패치하고 `O_EXCL` Here-doc, Strict Pipe-Close, `$PATH` 탐색을 담당합니다.
+5. **Env (`src/env/`)**: `init_env_list()`, `env_set()`, `env_unset()`, `env_list_to_array()`로 `SHLVL`/`OLDPWD` 및 `execve` 직렬화를 관리합니다.
+6. **Builtins (`src/builtins/`)**: `echo`, `cd`, `pwd`, `export`, `unset`, `env`, `exit` 7종을 Bash 호환 에러·종료 코드 규칙으로 구현합니다.
+7. **Signals (`src/signals/`)**: 단일 `g_signal_num`만 사용하는 `sigaction` 4-상태 머신 및 `termios` 제어를 담당합니다.
 
 ---
 
