@@ -1,6 +1,6 @@
 # Legacy Retrospective: `minishell-old` vs `minishell`
 
-프로젝트 규칙상 과거 구현 저장소([`42GS/minishell-old`](https://github.com/42GS/minishell-old))는 설계 및 구현이 100% 완료될 때까지 완전히 봉인했습니다. 모든 Mandatory·안정화(`#41`~`#45`)·Bonus(`#31`, `#32`)·Valgrind QA(`#33`)가 CI를 통과한 이후 봉인을 해제하여 동일 머신(`LC_ALL=C`, `nm -g`/`nm -u`, 42evalhub 5대 스위트)에서 직접 계측·비교한 결과입니다.
+과거 구현([`42GS/minishell-old`](https://github.com/42GS/minishell-old))은 Mandatory·안정화(`#41`~`#45`)·Bonus(`#31`, `#32`)·Valgrind QA(`#33`) CI 통과 이후 봉인 해제 및 동일 머신(`LC_ALL=C`, `nm -g`/`nm -u`, 42evalhub 5대 스위트) 계측 대조 완료
 
 ---
 
@@ -31,11 +31,11 @@
 
 ## 2. 5대 핵심 구조 개선 요약
 
-1. **Async-Signal-Safe 시그널 격리**: 구버전의 시그널 핸들러 내 `free()`·`rl_replace_line()` 호출(Self-Deadlock 위험)과 `static` 싱글턴 2개 의존성을 제거하고 `sigaction()` + `g_signal_num` + `ctx->interrupted`로 분리했습니다.
-2. **Here-doc 파이프 교착 및 `Ctrl+D` NULL 역참조 제거**: 파이프 버퍼 초과 데드락과 `readline()` `NULL` 반환 크래시를 없애고, `O_CREAT | O_EXCL` + 즉시 `unlink()`와 `close_ast_heredocs()`로 대체했습니다.
-3. **$O(N)$ `t_strbuf` & 인용 마스크 `*` Globbing**: `ft_strjoin` 반복 결합을 `t_strbuf`로 대체하고 `t_exp_buf.mask`로 따옴표 보존 와일드카드 확장을 통합했습니다.
-4. **금지 외부 심볼 및 오류 경로 전수 방어**: `_getpid`/`_strcmp` 링크를 완전히 없애고 `&&&` 구문 오류, `dup2`/`write` 실패 전파, 64비트 `exit` 오버플로를 코드 리뷰 배치(`#41`~`#45`)에서 보강했습니다.
-5. **설계 선행 + 다층 자동화 검증**: 구현 전 `42GS/minishell-wiki`에 명세를 고정해 코드량을 절반으로 줄이면서도 18개 테스트와 CI 게이트로 품질을 검증했습니다.
+1. **Async-Signal-Safe 시그널 격리**: 시그널 핸들러 내 `free()`·`rl_replace_line()` 호출(Self-Deadlock 위험) 및 `static` 싱글턴 2개 제거 -> `sigaction()` + `g_signal_num` + `ctx->interrupted` 분리
+2. **Here-doc 파이프 교착 및 `Ctrl+D` NULL 역참조 제거**: 파이프 버퍼 초과 데드락과 `readline()` `NULL` 크래시 해소 -> `O_CREAT | O_EXCL` + 즉시 `unlink()`, `close_ast_heredocs()` 적용
+3. `O(N)` `t_strbuf` & 인용 마스크 `*` Globbing: `ft_strjoin` 반복 결합 -> `t_strbuf` 대체, `t_exp_buf.mask` 기반 따옴표 보존 와일드카드 확장 통합
+4. **금지 외부 심볼 및 오류 경로 전수 방어**: `_getpid`/`_strcmp` 제거 및 코드 리뷰 배치(`#41`~`#45`) 기반 `&&&` 구문 오류, `dup2`/`write` 실패 전파, 64비트 `exit` 오버플로 보강
+5. **설계 선행 + 다층 자동화 검증**: `42GS/minishell-wiki` 명세 선행 확정으로 코드량 50% 축소 및 18개 테스트·CI 게이트 구축
 
 ---
 

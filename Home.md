@@ -1,9 +1,9 @@
 # Minishell Engineering Wiki
 
-[`42GS/minishell`](https://github.com/42GS/minishell)은 POSIX.1-2017 및 GNU Bash (`bash --posix`) 호환 동작을 목표로 C 언어로 구현한 유닉스 셸입니다.  
-이 GitHub Wiki는 **핵심 아키텍처, 주요 자료구조, OS/시그널 설계 결정, 5계층 검증 체계, 구버전 비교 회고**를 빠르게 파악할 수 있도록 정리한 요약 가이드입니다.
+[`42GS/minishell`](https://github.com/42GS/minishell): POSIX.1-2017 및 GNU Bash (`bash --posix`) 호환 C 구현 유닉스 셸.  
+**핵심 아키텍처, 주요 자료구조, OS/시그널 설계 결정, 5계층 검증 체계, 구버전 비교 회고** 요약 가이드.
 
-> **전체 설계 원문·CS 이론 심화 문서·42evalhub 1:1 평가 매트릭스**는 설계 저장소 [`42GS/minishell-wiki`](https://github.com/42GS/minishell-wiki)에서 확인할 수 있습니다.
+> **전체 설계 원문 · CS 이론 심화 · 42evalhub 1:1 평가 매트릭스**: [`42GS/minishell-wiki`](https://github.com/42GS/minishell-wiki)
 
 ---
 
@@ -13,7 +13,7 @@
 | :--- | :--- | :--- |
 | **코어 코드 규모 (`libft` 제외)** | `39 .c` / `6 .h` (`3,896` LOC, `189` 함수) | 전체(`libft` 포함) `4,476` LOC (`51 .c` / `7 .h`), 42 Norminette `0 errors` |
 | **코드 문서화 (`Doxygen`)** | **58개 전 파일** 영문 `/** ... */` 적용 | 실행 코드·42 헤더 변경 0건, GlobalScope·78자 Norminette 통과 |
-| **전역 상태 격리 (`nm -g`)** | **단일 전역 변수 1개** (`volatile sig_atomic_t g_signal_num`) | 셸 상태는 모두 `t_shell *ctx` 포인터로 전달 |
+| **전역 상태 격리 (`nm -g`)** | **단일 전역 변수 1개** (`volatile sig_atomic_t g_signal_num`) | 셸 상태는 `t_shell *ctx` 포인터 인자로만 전달 |
 | **허용 외부 심볼 (`nm -u`)** | 허용 심볼 **33종** (금지 심볼 **0건**) | 53종 허용 목록 준수 (`realloc` 미사용) |
 | **42evalhub 5대 E2E 벤치마크** | **37 / 37 (100.0%)**, 크래시·타임아웃 0건 | `LC_ALL=C` 환경 GNU Bash 1:1 차등 비교 |
 | **메모리 · FD 안전성** | Heap leak `0 bytes` / 잔여 FD `0건` | 7종 Valgrind 단위 테스트 + 13종 Valgrind/FD QA |
